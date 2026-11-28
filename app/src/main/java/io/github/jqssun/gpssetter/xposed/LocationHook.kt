@@ -12,7 +12,6 @@ import android.location.LocationRequest
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -119,15 +118,27 @@ object LocationHook {
 
     private fun createSyntheticLocation(packageName: String, provider: String): Location? {
         if (!updateAppLocationIfNeeded(packageName)) return null
-        return Location(provider).apply {
-            time = System.currentTimeMillis()
-            elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
-            latitude = newlat
-            longitude = newlng
-            altitude = 0.0
-            speed = 0F
-            accuracy = this@LocationHook.accuracy
-            speedAccuracyMetersPerSecond = 0F
+        return syntheticLocation(provider)
+    }
+
+    private fun syntheticLocation(
+        provider: String,
+        origin: Location? = null,
+        copyOrigin: Boolean = false
+    ): Location = SyntheticLocationFactory.create(
+        provider = provider,
+        latitude = newlat,
+        longitude = newlng,
+        accuracyMeters = accuracy,
+        origin = origin,
+        copyOrigin = copyOrigin
+    )
+
+    private fun setMockLocationFlag(location: Location) {
+        try {
+            HiddenApiBypass.invoke(location.javaClass, location, "setIsFromMockProvider", false)
+        } catch (e: Exception) {
+            XposedBridge.log("LocationHook: unable to set mock $e")
         }
     }
 
@@ -386,18 +397,12 @@ object LocationHook {
     }
 
     private fun spoofedCopy(origin: Location): Location {
-        val location = Location(origin)
-        location.latitude = newlat
-        location.longitude = newlng
-        location.altitude = 0.0
-        location.speed = 0F
-        location.accuracy = accuracy
-        location.speedAccuracyMetersPerSecond = 0F
-        try {
-            HiddenApiBypass.invoke(location.javaClass, location, "setIsFromMockProvider", false)
-        } catch (e: Exception) {
-            XposedBridge.log("LocationHook: unable to set mock $e")
-        }
+        val location = syntheticLocation(
+            origin.provider ?: LocationManager.GPS_PROVIDER,
+            origin,
+            copyOrigin = true
+        )
+        setMockLocationFlag(location)
         return location
     }
 
@@ -492,16 +497,8 @@ object LocationHook {
                     LocationRequest::class.java, String::class.java,
                     object : XC_MethodHook() {
                         override fun beforeHookedMethod(param: MethodHookParam) {
-                        if (!updateSystemLocationIfNeeded()) return
-                        val location = Location(LocationManager.GPS_PROVIDER)
-                            location.time = System.currentTimeMillis() - 300
-                            location.latitude = newlat
-                            location.longitude = newlng
-                            location.altitude = 0.0
-                            location.speed = 0F
-                            location.accuracy = accuracy
-                            location.speedAccuracyMetersPerSecond = 0F
-                            param.result = location
+                            if (!updateSystemLocationIfNeeded()) return
+                            param.result = syntheticLocation(LocationManager.GPS_PROVIDER)
                         }
                     }
                 )
@@ -532,35 +529,10 @@ object LocationHook {
                     object : XC_MethodHook() {
                         override fun beforeHookedMethod(param: MethodHookParam) {
                             if (!updateSystemLocationIfNeeded()) return
-                            lateinit var location: Location
-                            lateinit var originLocation: Location
-                            if (param.args[0] == null) {
-                                location = Location(LocationManager.GPS_PROVIDER)
-                                location.time = System.currentTimeMillis() - 300
-                            } else {
-                                originLocation = param.args[0] as Location
-                                location = Location(originLocation.provider)
-                                location.time = originLocation.time
-                                location.accuracy = accuracy
-                                location.bearing = originLocation.bearing
-                                location.bearingAccuracyDegrees = originLocation.bearingAccuracyDegrees
-                                location.elapsedRealtimeNanos = originLocation.elapsedRealtimeNanos
-                                location.verticalAccuracyMeters = originLocation.verticalAccuracyMeters
-                            }
-
-                            location.latitude = newlat
-                            location.longitude = newlng
-                            location.altitude = 0.0
-                            location.speed = 0F
-                            location.speedAccuracyMetersPerSecond = 0F
+                            val origin = param.args[0] as? Location
+                            val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            try {
-                                HiddenApiBypass.invoke(
-                                    location.javaClass, location, "setIsFromMockProvider", false
-                                )
-                            } catch (e: Exception) {
-                                XposedBridge.log("LocationHook: unable to set mock $e")
-                            }
+                            setMockLocationFlag(location)
                             param.args[0] = location
                         }
                     }
@@ -579,15 +551,7 @@ object LocationHook {
                             object : XC_MethodHook() {
                                 override fun beforeHookedMethod(param: MethodHookParam) {
                                     if (!updateSystemLocationIfNeeded()) return
-                                    val location = Location(LocationManager.GPS_PROVIDER)
-                                    location.time = System.currentTimeMillis() - 300
-                                    location.latitude = newlat
-                                    location.longitude = newlng
-                                    location.altitude = 0.0
-                                    location.speed = 0F
-                                    location.accuracy = accuracy
-                                    location.speedAccuracyMetersPerSecond = 0F
-                                    param.result = location
+                                    param.result = syntheticLocation(LocationManager.GPS_PROVIDER)
                                 }
                             }
                         )
@@ -616,35 +580,10 @@ object LocationHook {
                     object : XC_MethodHook() {
                         override fun beforeHookedMethod(param: MethodHookParam) {
                             if (!updateSystemLocationIfNeeded()) return
-                            lateinit var location: Location
-                            lateinit var originLocation: Location
-                            if (param.args[0] == null) {
-                                location = Location(LocationManager.GPS_PROVIDER)
-                                location.time = System.currentTimeMillis() - 300
-                            } else {
-                                originLocation = param.args[0] as Location
-                                location = Location(originLocation.provider)
-                                location.time = originLocation.time
-                                location.accuracy = accuracy
-                                location.bearing = originLocation.bearing
-                                location.bearingAccuracyDegrees = originLocation.bearingAccuracyDegrees
-                                location.elapsedRealtimeNanos = originLocation.elapsedRealtimeNanos
-                                location.verticalAccuracyMeters = originLocation.verticalAccuracyMeters
-                            }
-
-                            location.latitude = newlat
-                            location.longitude = newlng
-                            location.altitude = 0.0
-                            location.speed = 0F
-                            location.speedAccuracyMetersPerSecond = 0F
+                            val origin = param.args[0] as? Location
+                            val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            try {
-                                HiddenApiBypass.invoke(
-                                    location.javaClass, location, "setIsFromMockProvider", false
-                                )
-                            } catch (e: Exception) {
-                                XposedBridge.log("LocationHook: unable to set mock $e")
-                            }
+                            setMockLocationFlag(location)
                             param.args[0] = location
                         }
                     }
@@ -704,13 +643,11 @@ object LocationHook {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         if (!updateAppLocationIfNeeded(lpparam.packageName)) return
                         try {
-                            val copy = Location(param.thisObject as Location)
-                            copy.latitude = newlat
-                            copy.longitude = newlng
-                            copy.altitude = 0.0
-                            copy.speed = 0F
-                            copy.accuracy = accuracy
-                            copy.speedAccuracyMetersPerSecond = 0F
+                            val copy = syntheticLocation(
+                                provider = LocationManager.GPS_PROVIDER,
+                                origin = param.thisObject as Location,
+                                copyOrigin = true
+                            )
                             XposedBridge.invokeOriginalMethod(parcelMethod, copy, param.args)
                             param.result = null
                         } catch (e: Throwable) {
@@ -730,35 +667,10 @@ object LocationHook {
                     override fun beforeHookedMethod(param: MethodHookParam) {
 
                         if (updateAppLocationIfNeeded(lpparam.packageName)) {
-                            lateinit var location: Location
-                            lateinit var originLocation: Location
-                            if (param.args[0] == null) {
-                                location = Location(LocationManager.GPS_PROVIDER)
-                                location.time = System.currentTimeMillis() - 300
-                            } else {
-                                originLocation = param.args[0] as Location
-                                location = Location(originLocation.provider)
-                                location.time = originLocation.time
-                                location.accuracy = accuracy
-                                location.bearing = originLocation.bearing
-                                location.bearingAccuracyDegrees = originLocation.bearingAccuracyDegrees
-                                location.elapsedRealtimeNanos = originLocation.elapsedRealtimeNanos
-                                location.verticalAccuracyMeters = originLocation.verticalAccuracyMeters
-                            }
-
-                            location.latitude = newlat
-                            location.longitude = newlng
-                            location.altitude = 0.0
-                            location.speed = 0F
-                            location.speedAccuracyMetersPerSecond = 0F
+                            val origin = param.args[0] as? Location
+                            val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            try {
-                                HiddenApiBypass.invoke(
-                                    location.javaClass, location, "setIsFromMockProvider", false
-                                )
-                            } catch (e: Exception) {
-                                XposedBridge.log("LocationHook: unable to set mock $e")
-                            }
+                            setMockLocationFlag(location)
                             param.args[0] = location
                         }
                     }
@@ -774,21 +686,9 @@ object LocationHook {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         if (updateAppLocationIfNeeded(lpparam.packageName)) {
                             val provider = param.args[0] as String
-                            val location = Location(provider)
-                            location.time = System.currentTimeMillis() - 300
-                            location.latitude = newlat
-                            location.longitude = newlng
-                            location.altitude = 0.0
-                            location.speed = 0F
-                            location.speedAccuracyMetersPerSecond = 0F
+                            val location = syntheticLocation(provider)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            try {
-                                HiddenApiBypass.invoke(
-                                    location.javaClass, location, "setIsFromMockProvider", false
-                                )
-                            } catch (e: Exception) {
-                                XposedBridge.log("LocationHook: unable to set mock $e")
-                            }
+                            setMockLocationFlag(location)
                             param.result = location
                         }
                     }

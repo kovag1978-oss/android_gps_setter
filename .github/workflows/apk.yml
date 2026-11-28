@@ -84,10 +84,10 @@ jobs:
           tag_name: v${{ env.version }}
           body: |
             ## Changes
-            - Added a main-menu support dialog with Tribute web/Telegram donation options and a GitHub repository link.
+            - Refreshes location timestamps and standardizes synthetic location metadata across spoofing hooks.
 
             ## Изменения
-            - В главное меню добавлен диалог поддержки проекта со ссылками Tribute (веб/Telegram) и GitHub.
+            - Временные метки обновляются, метаданные подменённого местоположения унифицированы во всех хуках.
           files: |
             ${{ env.main_project_module }}/build/outputs/apk/foss/release/app-foss-arm64-v8a-release.apk
             ${{ env.main_project_module }}/build/outputs/apk/full/release/app-full-arm64-v8a-release.apk
@@ -102,10 +102,10 @@ jobs:
           tag_name: v${{ env.version }}
           body: |
             ## Changes
-            - Added a main-menu support dialog with Tribute web/Telegram donation options and a GitHub repository link.
+            - Refreshes location timestamps and standardizes synthetic location metadata across spoofing hooks.
 
             ## Изменения
-            - В главное меню добавлен диалог поддержки проекта со ссылками Tribute (веб/Telegram) и GitHub.
+            - Временные метки обновляются, метаданные подменённого местоположения унифицированы во всех хуках.
           files: |
             ${{ env.main_project_module }}/build/outputs/apk/foss/release/app-foss-arm64-v8a-release.apk
             ${{ env.main_project_module }}/build/outputs/apk/full/release/app-full-arm64-v8a-release.apk
