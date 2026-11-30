@@ -88,6 +88,13 @@
             android:widgetLayout="@layout/preference_switch_widget"
         />
 
+        <SwitchPreferenceCompat
+            android:title="@string/accuracy_spoofing"
+            android:summary="@string/accuracy_spoofing_summary"
+            android:key="accuracy_spoofing"
+            android:defaultValue="true"
+            android:widgetLayout="@layout/preference_switch_widget" />
+
         <EditTextPreference
             android:defaultValue="1-15"
             android:dialogMessage="@string/accuracy_range_hint"

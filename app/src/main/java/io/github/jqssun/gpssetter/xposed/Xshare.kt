@@ -58,6 +58,9 @@ class Xshare {
         false
     )
 
+    val isAccuracySpoofingEnabled: Boolean
+        get() = pref().getBoolean("accuracy_spoofing", true)
+
     val randomPositionRadius: Double
         get() = pref().getString("random_position_radius", "0.5")
             ?.toDoubleOrNull()

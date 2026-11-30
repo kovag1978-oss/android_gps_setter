@@ -18,6 +18,7 @@ object PrefManager   {
     private const val RANDOM_POSITION = "random_position"
     private const val RANDOM_POSITION_RADIUS = "random_position_radius"
     private const val ACCURACY_SETTING = "accuracy_level"
+    private const val ACCURACY_SPOOFING = "accuracy_spoofing"
     private const val MAP_TYPE = "map_type"
     private const val DARK_THEME = "dark_theme"
     private const val ENABLE_JOYSTICK = "joystick_enabled"
@@ -74,6 +75,10 @@ object PrefManager   {
     var accuracy : String?
         get() = pref.getString(ACCURACY_SETTING,"1-15")
         set(value) { pref.edit().putString(ACCURACY_SETTING,value).apply()}
+
+    var isAccuracySpoofingEnabled: Boolean
+        get() = pref.getBoolean(ACCURACY_SPOOFING, true)
+        set(value) { pref.edit().putBoolean(ACCURACY_SPOOFING, value).apply() }
 
     var mapType : Int
         get() = pref.getInt(MAP_TYPE,1)

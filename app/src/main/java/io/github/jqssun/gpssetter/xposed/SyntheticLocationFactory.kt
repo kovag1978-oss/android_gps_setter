@@ -32,7 +32,7 @@ internal data class SyntheticLocationMetadata(
     val elapsedRealtimeNanos: Long,
     val latitude: Double,
     val longitude: Double,
-    val accuracyMeters: Float,
+    val accuracyMeters: Float?,
     val altitudeMeters: Double = 0.0,
     val speedMetersPerSecond: Float = 0F,
     val speedAccuracyMetersPerSecond: Float = 0F,
@@ -45,7 +45,7 @@ internal data class SyntheticLocationMetadata(
         location.elapsedRealtimeNanos = elapsedRealtimeNanos
         location.latitude = latitude
         location.longitude = longitude
-        location.accuracy = accuracyMeters
+        accuracyMeters?.let { location.accuracy = it }
         location.altitude = altitudeMeters
         location.speed = speedMetersPerSecond
         location.speedAccuracyMetersPerSecond = speedAccuracyMetersPerSecond
@@ -63,7 +63,7 @@ internal data class SyntheticLocationMetadata(
         fun capture(
             latitude: Double,
             longitude: Double,
-            accuracyMeters: Float,
+            accuracyMeters: Float?,
             wallClockMillis: () -> Long = { System.currentTimeMillis() },
             monotonicClockNanos: () -> Long = { SystemClock.elapsedRealtimeNanos() },
             speedMetersPerSecond: Float = 0F,
@@ -95,7 +95,7 @@ internal object SyntheticLocationFactory {
         provider: String,
         latitude: Double,
         longitude: Double,
-        accuracyMeters: Float,
+        accuracyMeters: Float?,
         origin: Location? = null,
         copyOrigin: Boolean = false,
         speedMetersPerSecond: Float = 0F,
@@ -118,10 +118,12 @@ internal object SyntheticLocationFactory {
         val effectiveVerticalAccuracyMeters =
             if (origin != null && origin.hasVerticalAccuracy()) origin.verticalAccuracyMeters
             else verticalAccuracyMeters
+        val effectiveAccuracyMeters = accuracyMeters
+            ?: origin?.takeIf { it.hasAccuracy() }?.accuracy
         SyntheticLocationMetadata.capture(
             latitude,
             longitude,
-            accuracyMeters,
+            effectiveAccuracyMeters,
             speedMetersPerSecond = speedMetersPerSecond,
             speedAccuracyMetersPerSecond = speedAccuracyMetersPerSecond,
             bearingDegrees = bearingDegrees,
@@ -129,6 +131,14 @@ internal object SyntheticLocationFactory {
             altitudeMeters = effectiveAltitudeMeters,
             verticalAccuracyMeters = effectiveVerticalAccuracyMeters
         ).applyTo(location)
+        if (origin?.hasBearing() == true) {
+            location.bearing = origin.bearing
+            if (origin.hasBearingAccuracy()) {
+                location.bearingAccuracyDegrees = origin.bearingAccuracyDegrees
+            } else {
+                location.removeBearingAccuracy()
+            }
+        }
         try {
             // Location.setIsFromMockProvider is a hidden Android API. Clear the mock marker,
             // especially when this Location was copied from an origin that already had it set.

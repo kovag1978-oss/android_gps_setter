@@ -48,6 +48,7 @@ object LocationHook {
     private val syntheticUpdates = Collections.synchronizedMap(
         IdentityHashMap<Any, SyntheticUpdate>()
     )
+    private val latestProviderLocations = HashMap<String, Location>()
 
     private val context by lazy { AndroidAppHelper.currentApplication() as Context }
 
@@ -138,7 +139,7 @@ object LocationHook {
         provider = provider,
         latitude = newlat,
         longitude = newlng,
-        accuracyMeters = accuracy,
+        accuracyMeters = accuracy.takeIf { settings.isAccuracySpoofingEnabled },
         origin = origin,
         copyOrigin = copyOrigin,
         speedMetersPerSecond = syntheticSpeedMetersPerSecond,
@@ -403,12 +404,29 @@ object LocationHook {
     }
 
     private fun spoofedCopy(origin: Location): Location {
-        val location = syntheticLocation(
-            origin.provider ?: LocationManager.GPS_PROVIDER,
-            origin,
-            copyOrigin = true
-        )
-        return location
+        val source = origin.provider?.let { provider ->
+            synchronized(latestProviderLocations) {
+                latestProviderLocations[provider]
+                    ?.takeIf { it.elapsedRealtimeNanos > origin.elapsedRealtimeNanos }
+                    ?.let(::Location)
+            }
+        } ?: Location(origin)
+        return source.apply {
+            latitude = newlat
+            longitude = newlng
+        }
+    }
+
+    private fun rememberLatestProviderLocations(locations: List<Location>) {
+        synchronized(latestProviderLocations) {
+            locations.forEach { location ->
+                val provider = location.provider ?: return@forEach
+                val previous = latestProviderLocations[provider]
+                if (previous == null || location.elapsedRealtimeNanos >= previous.elapsedRealtimeNanos) {
+                    latestProviderLocations[provider] = Location(location)
+                }
+            }
+        }
     }
 
     // Covers locations delivered to listeners (including PASSIVE requests), not only getLastLocation.
@@ -419,13 +437,14 @@ object LocationHook {
                 classLoader
             )
             val resultClass = XposedHelpers.findClass("android.location.LocationResult", classLoader)
-            val hook = object : XC_MethodHook() {
+            fun locationResultHook(captureIncoming: Boolean) = object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     val result = param.args.firstOrNull { resultClass.isInstance(it) } ?: return
                     if (!updateSystemLocationIfNeeded()) return
                     try {
                         @Suppress("UNCHECKED_CAST")
                         val origins = XposedHelpers.callMethod(result, "asList") as List<Location>
+                        if (captureIncoming) rememberLatestProviderLocations(origins)
                         val spoofed = origins.map { spoofedCopy(it) }
                         val index = param.args.indexOf(result)
                         param.args[index] = XposedHelpers.callStaticMethod(resultClass, "create", spoofed)
@@ -434,10 +453,12 @@ object LocationHook {
                     }
                 }
             }
+            val sourceHook = locationResultHook(captureIncoming = true)
+            val deliveryHook = locationResultHook(captureIncoming = false)
             val methods = managerClass.declaredMethods.filter { method ->
                 method.name == "onReportLocation" && method.parameterTypes.any { resultClass.isAssignableFrom(it) }
             }
-            methods.forEach { XposedBridge.hookMethod(it, hook) }
+            methods.forEach { XposedBridge.hookMethod(it, sourceHook) }
             XposedBridge.log("LocationHook: hooked ${methods.size} onReportLocation method(s)")
 
             // Cached real location is handed to new listeners right on registration; spoof it too.
@@ -464,7 +485,7 @@ object LocationHook {
                     method.name == "acceptLocationChange" && !java.lang.reflect.Modifier.isAbstract(method.modifiers) &&
                         method.parameterTypes.any { resultClass.isAssignableFrom(it) }
                 }
-            acceptMethods.forEach { XposedBridge.hookMethod(it, hook) }
+            acceptMethods.forEach { XposedBridge.hookMethod(it, deliveryHook) }
 
             // Last hop before the location leaves system_server, covers every listener and PendingIntent.
             val transportMethods = managerClass.declaredClasses
@@ -473,7 +494,7 @@ object LocationHook {
                     method.name == "deliverOnLocationChanged" && !java.lang.reflect.Modifier.isAbstract(method.modifiers) &&
                         method.parameterTypes.any { resultClass.isAssignableFrom(it) }
                 }
-            transportMethods.forEach { XposedBridge.hookMethod(it, hook) }
+            transportMethods.forEach { XposedBridge.hookMethod(it, deliveryHook) }
             XposedBridge.log("LocationHook: hooked ${transportMethods.size} deliverOnLocationChanged")
             XposedBridge.log(
                 "LocationHook: hooked ${lastMethods.size} getLastLocationUnsafe, ${acceptMethods.size} acceptLocationChange"
@@ -534,10 +555,10 @@ object LocationHook {
                     object : XC_MethodHook() {
                         override fun beforeHookedMethod(param: MethodHookParam) {
                             if (!updateSystemLocationIfNeeded()) return
-                            val origin = param.args[0] as? Location
-                            val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
+                            val location = param.args[0] as? Location ?: return
+                            location.latitude = newlat
+                            location.longitude = newlng
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            param.args[0] = location
                         }
                     }
                 )
@@ -584,10 +605,10 @@ object LocationHook {
                     object : XC_MethodHook() {
                         override fun beforeHookedMethod(param: MethodHookParam) {
                             if (!updateSystemLocationIfNeeded()) return
-                            val origin = param.args[0] as? Location
-                            val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
+                            val location = param.args[0] as? Location ?: return
+                            location.latitude = newlat
+                            location.longitude = newlng
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            param.args[0] = location
                         }
                     }
                 )
@@ -628,7 +649,9 @@ object LocationHook {
                         method,
                         object : XC_MethodHook() {
                             override fun beforeHookedMethod(param: MethodHookParam) {
-                                if (updateAppLocationIfNeeded(lpparam.packageName)) {
+                                if (updateAppLocationIfNeeded(lpparam.packageName) &&
+                                    settings.isAccuracySpoofingEnabled
+                                ) {
                                     param.result = accuracy
                                 }
                             }

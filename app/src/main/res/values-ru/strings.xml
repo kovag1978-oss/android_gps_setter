@@ -96,6 +96,8 @@
     <string name="accuracy_range_summary">Плавно меняется от %1$s до %2$s м</string>
     <string name="accuracy_range_hint">Укажите минимальную и максимальную точность в метрах, например 1-15 (диапазон 1–100 м).</string>
     <string name="accuracy_range_invalid">Укажите диапазон от 1 до 100 м, например 1-15.</string>
+    <string name="accuracy_spoofing">Подменять точность</string>
+    <string name="accuracy_spoofing_summary">Если выключено, исходная точность сохраняется, когда она доступна</string>
     <string name="preference_category_general">Общие</string>
     <string name="support_project">Поддержать проект</string>
     <string name="support_tribute_web">Донат через Tribute (веб)</string>

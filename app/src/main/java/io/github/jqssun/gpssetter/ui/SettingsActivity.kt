@@ -60,6 +60,7 @@ class ActivitySettings : AppCompatActivity() {
             return when (key) {
                 "system_hooked" -> PrefManager.isSystemHooked
                 "random_position" -> PrefManager.isRandomPosition
+                "accuracy_spoofing" -> PrefManager.isAccuracySpoofingEnabled
                 "separate_control" -> PrefManager.isSeparateControlEnabled
                 "voice_quick_tile" -> PrefManager.isVoiceTileEnabled
                 "voice_floating_button" -> PrefManager.isVoiceFloatingButtonEnabled
@@ -71,6 +72,7 @@ class ActivitySettings : AppCompatActivity() {
             return when (key) {
                 "system_hooked" -> PrefManager.isSystemHooked = value
                 "random_position" -> PrefManager.isRandomPosition = value
+                "accuracy_spoofing" -> PrefManager.isAccuracySpoofingEnabled = value
                 "separate_control" -> PrefManager.isSeparateControlEnabled = value
                 "voice_quick_tile" -> {
                     VoiceCommandTileService.setEnabled(gsApp, value)

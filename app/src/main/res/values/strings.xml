@@ -107,6 +107,8 @@
     <string name="accuracy_range_summary">Varies smoothly from %1$s to %2$s m</string>
     <string name="accuracy_range_hint">Enter a minimum and maximum in meters, for example 1-15 (range 1–100 m).</string>
     <string name="accuracy_range_invalid">Enter a valid range from 1 to 100 m, for example 1-15.</string>
+    <string name="accuracy_spoofing">Spoof accuracy</string>
+    <string name="accuracy_spoofing_summary">When off, keep the source accuracy when available instead of replacing it</string>
     <string name="preference_category_general">General</string>
     <string name="support_project">Support the project</string>
     <string name="support_tribute_web">Donate via Tribute (web)</string>
