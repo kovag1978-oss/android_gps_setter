@@ -89,12 +89,13 @@
         />
 
         <EditTextPreference
-            android:defaultValue="10"
-            android:digits="0123456789"
+            android:defaultValue="1-15"
+            android:dialogMessage="@string/accuracy_range_hint"
+            android:digits="0123456789-"
             android:key="accuracy_level"
             android:title="@string/settings_of_accuracy"
             android:icon="@drawable/ic_accuracy"
-            android:summary="10 m" />
+            android:summary="@string/accuracy_range_summary" />
 
         <SwitchPreferenceCompat
             android:title="@string/random_position"

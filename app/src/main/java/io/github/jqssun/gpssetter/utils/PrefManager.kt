@@ -72,7 +72,7 @@ object PrefManager   {
         set(value) { pref.edit().putString(RANDOM_POSITION_RADIUS, value).apply() }
 
     var accuracy : String?
-        get() = pref.getString(ACCURACY_SETTING,"10")
+        get() = pref.getString(ACCURACY_SETTING,"1-15")
         set(value) { pref.edit().putString(ACCURACY_SETTING,value).apply()}
 
     var mapType : Int

@@ -22,6 +22,9 @@ class SyntheticLocationMetadataTest {
         assertEquals(0.0, metadata.altitudeMeters, 0.0)
         assertEquals(0f, metadata.speedMetersPerSecond)
         assertEquals(0f, metadata.speedAccuracyMetersPerSecond)
+        assertEquals(null, metadata.bearingDegrees)
+        assertEquals(0f, metadata.bearingAccuracyDegrees)
+        assertEquals(0f, metadata.verticalAccuracyMeters)
     }
 
     @Test
@@ -47,5 +50,29 @@ class SyntheticLocationMetadataTest {
 
         assertEquals(2, wallClockReads)
         assertEquals(2, monotonicClockReads)
+    }
+
+    @Test
+    fun captureIncludesMotionAndAccuracyFields() {
+        val metadata = SyntheticLocationMetadata.capture(
+            latitude = 40.7128,
+            longitude = -74.0060,
+            accuracyMeters = 8f,
+            wallClockMillis = { 1_234_567L },
+            monotonicClockNanos = { 9_876_543_210L },
+            speedMetersPerSecond = 12.5f,
+            speedAccuracyMetersPerSecond = 1.2f,
+            bearingDegrees = 245f,
+            bearingAccuracyDegrees = 10f,
+            altitudeMeters = 30.0,
+            verticalAccuracyMeters = 4f
+        )
+
+        assertEquals(12.5f, metadata.speedMetersPerSecond)
+        assertEquals(1.2f, metadata.speedAccuracyMetersPerSecond)
+        assertEquals(245f, metadata.bearingDegrees)
+        assertEquals(10f, metadata.bearingAccuracyDegrees)
+        assertEquals(30.0, metadata.altitudeMeters, 0.0)
+        assertEquals(4f, metadata.verticalAccuracyMeters)
     }
 }

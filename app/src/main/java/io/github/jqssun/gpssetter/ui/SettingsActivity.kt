@@ -39,6 +39,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.jqssun.gpssetter.R
 import io.github.jqssun.gpssetter.databinding.ActivitySettingsBinding
 import io.github.jqssun.gpssetter.gsApp
+import io.github.jqssun.gpssetter.xposed.AccuracyRange
 import io.github.jqssun.gpssetter.utils.PrefManager
 import io.github.jqssun.gpssetter.utils.VoiceCommandOverlayService
 import io.github.jqssun.gpssetter.update.UpdateChecker
@@ -312,26 +313,30 @@ class ActivitySettings : AppCompatActivity() {
             }
 
             findPreference<EditTextPreference>("accuracy_level")?.let {
-                it.summary = "${PrefManager.accuracy} m"
+                it.summary = accuracyRangeSummary(PrefManager.accuracy)
                 it.setOnBindEditTextListener { editText ->
-                    editText.inputType = InputType.TYPE_CLASS_NUMBER;
-                    editText.keyListener = DigitsKeyListener.getInstance("0123456789.,");
-                    editText.addTextChangedListener(getCommaReplacerTextWatcher(editText));
+                    editText.inputType =
+                        InputType.TYPE_CLASS_NUMBER or
+                            InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                            InputType.TYPE_NUMBER_FLAG_SIGNED
+                    editText.keyListener = DigitsKeyListener.getInstance("0123456789-.,")
+                    editText.addTextChangedListener(getCommaReplacerTextWatcher(editText))
                 }
-
                 it.setOnPreferenceChangeListener { preference, newValue ->
-                    try {
-                        newValue as String?
-                        preference.summary = "$newValue m"
-                    } catch (n: NumberFormatException) {
-                        n.printStackTrace()
+                    val range = AccuracyRange.parse(newValue as? String)
+                    if (range == null) {
                         Toast.makeText(
                             requireContext(),
-                            getString(R.string.enter_valid_input),
+                            getString(R.string.accuracy_range_invalid),
                             Toast.LENGTH_SHORT
                         ).show()
+                        false
+                    } else {
+                        preference.summary = accuracyRangeSummary(
+                            "${formatAccuracyBound(range.minimumMeters)}-${formatAccuracyBound(range.maximumMeters)}"
+                        )
+                        true
                     }
-                    true
                 }
             }
 
@@ -564,7 +569,7 @@ class ActivitySettings : AppCompatActivity() {
             const val STATE_PENDING_UPDATE_URL = "pending_update_url"
             const val STATE_PENDING_UPDATE_NAME = "pending_update_name"
             const val STATE_PENDING_UPDATE_CHANGELOG = "pending_update_changelog"
-            const val MIN_RANDOM_POSITION_RADIUS = 0.5
+            const val MIN_RANDOM_POSITION_RADIUS = 0.1
             const val MAX_RANDOM_POSITION_RADIUS = 50.0
         }
 
@@ -595,5 +600,18 @@ class ActivitySettings : AppCompatActivity() {
                 }
             }
         }
+
+        private fun accuracyRangeSummary(value: String?): String {
+            val range = AccuracyRange.parse(value)
+                ?: AccuracyRange.DEFAULT
+            return getString(
+                R.string.accuracy_range_summary,
+                formatAccuracyBound(range.minimumMeters),
+                formatAccuracyBound(range.maximumMeters)
+            )
+        }
+
+        private fun formatAccuracyBound(value: Float): String =
+            if (value % 1F == 0F) value.toInt().toString() else value.toString()
     }
 }

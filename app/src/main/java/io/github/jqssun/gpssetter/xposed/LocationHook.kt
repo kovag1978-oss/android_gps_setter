@@ -12,37 +12,37 @@ import android.location.LocationRequest
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 import io.github.jqssun.gpssetter.BuildConfig
-import org.lsposed.hiddenapibypass.HiddenApiBypass
 import timber.log.Timber
 import java.util.*
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.asin
-import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.round
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 object LocationHook {
 
     var newlat: Double = 45.0000
     var newlng: Double = 0.0000
-    private const val pi = 3.14159265359
     private const val COORDINATE_SCALE = 10_000_000.0
     private var accuracy: Float = 0.0f
-    private val rand: Random = Random()
-    private const val earth = 6378137.0
+    private val coordinateVariation = CoordinateVariation()
+    private val accuracyVariation = AccuracyVariation()
+    private val randomLocationMotion = RandomLocationMotion()
     private val settings = Xshare()
     private var mLastUpdated: Long = 0
     private var appSpoofEnabled = false
     private var systemSpoofEnabled = false
+    private var syntheticSpeedMetersPerSecond = 0F
+    private var syntheticSpeedAccuracyMetersPerSecond = 0.5F
+    private var syntheticBearingDegrees: Float? = null
+    private var syntheticBearingAccuracyDegrees = 15F
+    private var syntheticVerticalAccuracyMeters = 5F
     private val ignorePkg = arrayListOf("com.android.location.fused", BuildConfig.APPLICATION_ID)
     private data class SyntheticUpdate(val handler: Handler, val runnable: Runnable)
     private val syntheticUpdates = Collections.synchronizedMap(
@@ -55,28 +55,37 @@ object LocationHook {
         try {
             mLastUpdated = System.currentTimeMillis()
             if (settings.isRandomPosition) {
-                val distance = sqrt(rand.nextDouble()) * settings.randomPositionRadius
-                val bearing = rand.nextDouble() * 2.0 * pi
-                val angularDistance = distance / earth
-                val latitudeRadians = Math.toRadians(latitude)
-                val longitudeRadians = Math.toRadians(longitude)
-                val offsetLatitude = asin(
-                    sin(latitudeRadians) * cos(angularDistance) +
-                        cos(latitudeRadians) * sin(angularDistance) * cos(bearing)
+                val motion = randomLocationMotion.next(
+                    latitude = latitude,
+                    longitude = longitude,
+                    radiusMeters = settings.randomPositionRadius,
+                    nowNanos = SystemClock.elapsedRealtimeNanos()
                 )
-                val offsetLongitude = longitudeRadians + atan2(
-                    sin(bearing) * sin(angularDistance) * cos(latitudeRadians),
-                    cos(angularDistance) - sin(latitudeRadians) * sin(offsetLatitude)
-                )
-                newlat = Math.toDegrees(offsetLatitude)
-                newlng = (Math.toDegrees(offsetLongitude) + 540.0) % 360.0 - 180.0
+                newlat = motion.latitude
+                newlng = motion.longitude
+                syntheticSpeedMetersPerSecond = motion.speedMetersPerSecond
+                syntheticBearingDegrees = motion.bearingDegrees
             } else {
+                randomLocationMotion.reset()
                 newlat = latitude
                 newlng = longitude
+                syntheticSpeedMetersPerSecond = 0F
+                syntheticBearingDegrees = null
             }
-            newlat = round(newlat * COORDINATE_SCALE) / COORDINATE_SCALE
-            newlng = round(newlng * COORDINATE_SCALE) / COORDINATE_SCALE
-            accuracy = settings.accuracy!!.toFloat()
+            val variedCoordinates = coordinateVariation.apply(
+                newlat,
+                newlng,
+                SystemClock.elapsedRealtimeNanos()
+            )
+            newlat = round(variedCoordinates.latitude * COORDINATE_SCALE) / COORDINATE_SCALE
+            newlng = round(variedCoordinates.longitude * COORDINATE_SCALE) / COORDINATE_SCALE
+            accuracy = accuracyVariation.next(
+                settings.accuracyRange,
+                SystemClock.elapsedRealtimeNanos()
+            )
+            syntheticSpeedAccuracyMetersPerSecond = (accuracy * 0.1F).coerceIn(0.5F, 5F)
+            syntheticBearingAccuracyDegrees = if (syntheticBearingDegrees == null) 0F else 15F
+            syntheticVerticalAccuracyMeters = (accuracy * 1.5F).coerceIn(1F, 30F)
 
         } catch (e: Exception) {
             Timber.tag("GPS Setter")
@@ -131,16 +140,13 @@ object LocationHook {
         longitude = newlng,
         accuracyMeters = accuracy,
         origin = origin,
-        copyOrigin = copyOrigin
+        copyOrigin = copyOrigin,
+        speedMetersPerSecond = syntheticSpeedMetersPerSecond,
+        speedAccuracyMetersPerSecond = syntheticSpeedAccuracyMetersPerSecond,
+        bearingDegrees = syntheticBearingDegrees,
+        bearingAccuracyDegrees = syntheticBearingAccuracyDegrees,
+        verticalAccuracyMeters = syntheticVerticalAccuracyMeters
     )
-
-    private fun setMockLocationFlag(location: Location) {
-        try {
-            HiddenApiBypass.invoke(location.javaClass, location, "setIsFromMockProvider", false)
-        } catch (e: Exception) {
-            XposedBridge.log("LocationHook: unable to set mock $e")
-        }
-    }
 
     private fun startSyntheticLocationUpdates(
         callback: Any,
@@ -402,7 +408,6 @@ object LocationHook {
             origin,
             copyOrigin = true
         )
-        setMockLocationFlag(location)
         return location
     }
 
@@ -532,7 +537,6 @@ object LocationHook {
                             val origin = param.args[0] as? Location
                             val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            setMockLocationFlag(location)
                             param.args[0] = location
                         }
                     }
@@ -583,7 +587,6 @@ object LocationHook {
                             val origin = param.args[0] as? Location
                             val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            setMockLocationFlag(location)
                             param.args[0] = location
                         }
                     }
@@ -670,7 +673,6 @@ object LocationHook {
                             val origin = param.args[0] as? Location
                             val location = syntheticLocation(LocationManager.GPS_PROVIDER, origin)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            setMockLocationFlag(location)
                             param.args[0] = location
                         }
                     }
@@ -688,7 +690,6 @@ object LocationHook {
                             val provider = param.args[0] as String
                             val location = syntheticLocation(provider)
                             XposedBridge.log("GS: lat: ${location.latitude}, lon: ${location.longitude}")
-                            setMockLocationFlag(location)
                             param.result = location
                         }
                     }

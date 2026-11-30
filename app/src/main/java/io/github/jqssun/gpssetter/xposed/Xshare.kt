@@ -62,10 +62,11 @@ class Xshare {
         get() = pref().getString("random_position_radius", "0.5")
             ?.toDoubleOrNull()
             ?.takeIf { it.isFinite() }
-            ?.coerceIn(0.5, 50.0)
-            ?: 0.5
+            ?.coerceIn(0.1, 50.0)
+            ?: 0.1
 
-    val accuracy : String?
-    get() = pref().getString("accuracy_level","10")
+    internal val accuracyRange: AccuracyRange
+        get() = AccuracyRange.parse(pref().getString("accuracy_level", AccuracyRange.DEFAULT_VALUE))
+            ?: AccuracyRange.DEFAULT
 
 }

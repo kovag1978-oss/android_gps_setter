@@ -104,6 +104,9 @@
     <string name="no_launchable_apps">No launchable apps found.</string>
     <string name="settings">Settings</string>
     <string name="settings_of_accuracy">Accuracy</string>
+    <string name="accuracy_range_summary">Varies smoothly from %1$s to %2$s m</string>
+    <string name="accuracy_range_hint">Enter a minimum and maximum in meters, for example 1-15 (range 1–100 m).</string>
+    <string name="accuracy_range_invalid">Enter a valid range from 1 to 100 m, for example 1-15.</string>
     <string name="preference_category_general">General</string>
     <string name="support_project">Support the project</string>
     <string name="support_tribute_web">Donate via Tribute (web)</string>
@@ -142,7 +145,7 @@
     <string name="random_position_summary">Randomize location within the configured radius of the set location</string>
     <string name="random_position_radius">Radius</string>
     <string name="random_position_radius_summary">Within %1$s m of the set location</string>
-    <string name="random_position_radius_invalid">Enter a radius from 0.5 to 50 meters.</string>
+    <string name="random_position_radius_invalid">Enter a radius from 0.1 to 50 meters.</string>
     <string name="drawer_open">Open</string>
     <string name="drawer_close">Close</string>
     <string name="dark_theme">Dark theme</string>

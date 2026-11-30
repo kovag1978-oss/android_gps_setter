@@ -84,10 +84,14 @@ jobs:
           tag_name: v${{ env.version }}
           body: |
             ## Changes
-            - Refreshes location timestamps and standardizes synthetic location metadata across spoofing hooks.
+            - Adds continuous random movement within the selected radius, with intermittent bearing updates.
+            - Adds smoothly varying accuracy and subtle, non-repeating coordinate and altitude fluctuations.
+            - Allows random-location radii as small as 0.1 m.
 
             ## Изменения
-            - Временные метки обновляются, метаданные подменённого местоположения унифицированы во всех хуках.
+            - Добавлено непрерывное случайное движение в заданном радиусе с периодической передачей направления.
+            - Добавлены плавное изменение точности и небольшие неповторяющиеся колебания координат и высоты.
+            - Минимальный радиус случайного местоположения снижен до 0,1 м.
           files: |
             ${{ env.main_project_module }}/build/outputs/apk/foss/release/app-foss-arm64-v8a-release.apk
             ${{ env.main_project_module }}/build/outputs/apk/full/release/app-full-arm64-v8a-release.apk
