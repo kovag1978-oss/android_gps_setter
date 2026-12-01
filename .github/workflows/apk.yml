@@ -85,15 +85,9 @@ jobs:
           body: |
             ## Changes
             - Adds complete Arabic localization with RTL support.
-            - Adds an option to keep the source location accuracy instead of spoofing it.
-            - Preserves fresh source location fields during provider delivery while replacing coordinates.
-            - Updates incoming system locations in place in legacy injection and callback hooks.
 
             ## Изменения
             - Добавлена полная арабская локализация с поддержкой RTL.
-            - Добавлена возможность сохранять исходную точность вместо её подмены.
-            - При доставке сохраняются свежие поля исходного местоположения, заменяются только координаты.
-            - В старых системных хуках входящие точки обновляются на месте.
           files: |
             ${{ env.main_project_module }}/build/outputs/apk/foss/release/app-foss-arm64-v8a-release.apk
             ${{ env.main_project_module }}/build/outputs/apk/full/release/app-full-arm64-v8a-release.apk
@@ -109,13 +103,9 @@ jobs:
           body: |
             ## Changes
             - Adds complete Arabic localization with RTL support.
-            - Adds an option to preserve source accuracy.
-            - Preserves fresh source location fields during provider delivery while replacing coordinates.
 
             ## Изменения
             - Добавлена полная арабская локализация с поддержкой RTL.
-            - Добавлена возможность сохранять исходную точность.
-            - При доставке сохраняются свежие поля исходного местоположения, заменяются только координаты.
           files: |
             ${{ env.main_project_module }}/build/outputs/apk/foss/release/app-foss-arm64-v8a-release.apk
             ${{ env.main_project_module }}/build/outputs/apk/full/release/app-full-arm64-v8a-release.apk
