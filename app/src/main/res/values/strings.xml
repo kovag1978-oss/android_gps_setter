@@ -155,6 +155,7 @@
     <string name="language_system">System language</string>
     <string name="language_russian">Русский</string>
     <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
     <string name="map_title">Map</string>
     <string name="map_type_dialog">Map type</string>
     <string name="map_type_normal">Normal</string>

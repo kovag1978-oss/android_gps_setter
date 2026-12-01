@@ -66,12 +66,14 @@
         <item>@string/language_system</item>
         <item>@string/language_russian</item>
         <item>@string/language_english</item>
+        <item>@string/language_arabic</item>
     </string-array>
 
     <string-array name="language_values" translatable="false">
         <item>system</item>
         <item>ru</item>
         <item>en</item>
+        <item>ar</item>
     </string-array>
 
     <string-array name="voice_recognition_mode_names">
