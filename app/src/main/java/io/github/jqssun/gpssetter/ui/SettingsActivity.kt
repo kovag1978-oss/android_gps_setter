@@ -112,7 +112,7 @@ class ActivitySettings : AppCompatActivity() {
                 "app_language" -> {
                     val languageTags = when (value) {
                         "system" -> ""
-                        "ru", "en" -> value
+                        "ru", "en", "ar" -> value
                         else -> throw IllegalArgumentException("Invalid app language $value")
                     }
                     AppCompatDelegate.setApplicationLocales(

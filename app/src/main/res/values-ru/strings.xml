@@ -144,6 +144,7 @@
     <string name="language_system">Язык системы</string>
     <string name="language_russian">Русский</string>
     <string name="language_english">Английский</string>
+    <string name="language_arabic">Арабский</string>
     <string name="map_title">Карта</string>
     <string name="map_type_dialog">Тип карты</string>
     <string name="map_type_normal">Обычная</string>
