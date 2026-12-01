@@ -84,11 +84,13 @@ jobs:
           tag_name: v${{ env.version }}
           body: |
             ## Changes
+            - Adds complete Arabic localization with RTL support.
             - Adds an option to keep the source location accuracy instead of spoofing it.
             - Preserves fresh source location fields during provider delivery while replacing coordinates.
             - Updates incoming system locations in place in legacy injection and callback hooks.
 
             ## Изменения
+            - Добавлена полная арабская локализация с поддержкой RTL.
             - Добавлена возможность сохранять исходную точность вместо её подмены.
             - При доставке сохраняются свежие поля исходного местоположения, заменяются только координаты.
             - В старых системных хуках входящие точки обновляются на месте.
@@ -106,10 +108,12 @@ jobs:
           tag_name: v${{ env.version }}
           body: |
             ## Changes
+            - Adds complete Arabic localization with RTL support.
             - Adds an option to preserve source accuracy.
             - Preserves fresh source location fields during provider delivery while replacing coordinates.
 
             ## Изменения
+            - Добавлена полная арабская локализация с поддержкой RTL.
             - Добавлена возможность сохранять исходную точность.
             - При доставке сохраняются свежие поля исходного местоположения, заменяются только координаты.
           files: |
