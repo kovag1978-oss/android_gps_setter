@@ -11,6 +11,42 @@ class LocationTargetsTest {
     private val disabled = AppLocationProfile("c", "C", enabled = false)
 
     @Test
+    fun anyActiveSystemOrEnabledAppTargetCountsAsSpoofing() {
+        assertTrue(
+            isAnyLocationTargetActive(
+                systemStarted = true,
+                separateControlEnabled = false,
+                profiles = emptyList()
+            )
+        )
+        assertTrue(
+            isAnyLocationTargetActive(
+                systemStarted = false,
+                separateControlEnabled = true,
+                profiles = listOf(first)
+            )
+        )
+    }
+
+    @Test
+    fun inactiveOrDisabledAppTargetsDoNotCountAsSpoofing() {
+        assertFalse(
+            isAnyLocationTargetActive(
+                systemStarted = false,
+                separateControlEnabled = true,
+                profiles = listOf(second, disabled)
+            )
+        )
+        assertFalse(
+            isAnyLocationTargetActive(
+                systemStarted = false,
+                separateControlEnabled = false,
+                profiles = listOf(first)
+            )
+        )
+    }
+
+    @Test
     fun systemOnlyLeavesProfilesUnchanged() {
         assertEquals(listOf(first, second), updatedLocationProfiles(listOf(first, second), emptySet(), true, 5.0, 6.0))
         assertTrue(updatedLocationProfiles(emptyList(), emptySet(), true, 5.0, 6.0).isEmpty())

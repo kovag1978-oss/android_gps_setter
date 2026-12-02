@@ -109,7 +109,16 @@
     <string name="accuracy_range_invalid">أدخل نطاقًا صالحًا من 1 إلى 100 متر، مثل 1-15.</string>
     <string name="accuracy_spoofing">تزييف الدقة</string>
     <string name="accuracy_spoofing_summary">عند الإيقاف، يُحتفظ بدقة المصدر عند توفرها بدلًا من استبدالها</string>
+    <string name="block_raw_gnss_data">حظر بيانات GNSS الخام</string>
+    <string name="block_raw_gnss_data_summary">حظر القياسات الخام ورسائل الملاحة وبيانات الهوائي في التطبيقات المفعّل فيها LSPosed أثناء تفعيل تزييف الموقع</string>
     <string name="preference_category_general">عام</string>
+    <string name="settings_target_applications">التطبيقات المستهدفة</string>
+    <string name="settings_fake_location">إعدادات الموقع الوهمي</string>
+    <string name="settings_section_collapsed_title">%1$s  ▾</string>
+    <string name="settings_section_expanded_title">%1$s  ▴</string>
+    <string name="settings_section_accessibility">%1$s، %2$s</string>
+    <string name="settings_section_collapsed">مطوي</string>
+    <string name="settings_section_expanded">موسّع</string>
     <string name="support_project">دعم المشروع</string>
     <string name="support_tribute_web">التبرّع عبر Tribute (الويب)</string>
     <string name="support_tribute_telegram">التبرّع عبر تيليجرام</string>

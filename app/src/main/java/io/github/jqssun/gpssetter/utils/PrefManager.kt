@@ -19,6 +19,7 @@ object PrefManager   {
     private const val RANDOM_POSITION_RADIUS = "random_position_radius"
     private const val ACCURACY_SETTING = "accuracy_level"
     private const val ACCURACY_SPOOFING = "accuracy_spoofing"
+    private const val BLOCK_RAW_GNSS_DATA = "block_raw_gnss_data"
     private const val MAP_TYPE = "map_type"
     private const val DARK_THEME = "dark_theme"
     private const val ENABLE_JOYSTICK = "joystick_enabled"
@@ -79,6 +80,10 @@ object PrefManager   {
     var isAccuracySpoofingEnabled: Boolean
         get() = pref.getBoolean(ACCURACY_SPOOFING, true)
         set(value) { pref.edit().putBoolean(ACCURACY_SPOOFING, value).apply() }
+
+    var isRawGnssDataBlockingEnabled: Boolean
+        get() = pref.getBoolean(BLOCK_RAW_GNSS_DATA, false)
+        set(value) { pref.edit().putBoolean(BLOCK_RAW_GNSS_DATA, value).apply() }
 
     var mapType : Int
         get() = pref.getInt(MAP_TYPE,1)

@@ -1,5 +1,11 @@
 package io.github.jqssun.gpssetter.utils
 
+internal fun isAnyLocationTargetActive(
+    systemStarted: Boolean,
+    separateControlEnabled: Boolean,
+    profiles: List<AppLocationProfile>
+): Boolean = systemStarted || (separateControlEnabled && profiles.any { it.enabled && it.started })
+
 internal fun updatedLocationProfiles(
     profiles: List<AppLocationProfile>,
     packageNames: Set<String>,

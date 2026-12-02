@@ -98,7 +98,16 @@
     <string name="accuracy_range_invalid">Укажите диапазон от 1 до 100 м, например 1-15.</string>
     <string name="accuracy_spoofing">Подменять точность</string>
     <string name="accuracy_spoofing_summary">Если выключено, исходная точность сохраняется, когда она доступна</string>
+    <string name="block_raw_gnss_data">Блокировать сырые данные GNSS</string>
+    <string name="block_raw_gnss_data_summary">Блокировать измерения, навигационные сообщения и данные антенны в приложениях с включённым модулем LSPosed, пока активна подмена геолокации</string>
     <string name="preference_category_general">Общие</string>
+    <string name="settings_target_applications">Целевые приложения</string>
+    <string name="settings_fake_location">Настройки фейковой геолокации</string>
+    <string name="settings_section_collapsed_title">%1$s  ▾</string>
+    <string name="settings_section_expanded_title">%1$s  ▴</string>
+    <string name="settings_section_accessibility">%1$s, %2$s</string>
+    <string name="settings_section_collapsed">свернуто</string>
+    <string name="settings_section_expanded">развернуто</string>
     <string name="support_project">Поддержать проект</string>
     <string name="support_tribute_web">Донат через Tribute (веб)</string>
     <string name="support_tribute_telegram">Донат через Telegram</string>

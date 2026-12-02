@@ -2,7 +2,9 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
 
-    <PreferenceCategory android:title="@string/preference_category_general">
+    <io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory
+        android:key="settings_general"
+        android:title="@string/preference_category_general">
 
         <DropDownPreference
             android:defaultValue="-1"
@@ -37,9 +39,11 @@
             android:icon="@drawable/ic_update"
             android:key="check_update" />
 
-    </PreferenceCategory>
+    </io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory android:title="@string/voice_control_category">
+    <io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory
+        android:key="settings_voice"
+        android:title="@string/voice_control_category">
 
         <DropDownPreference
             android:title="@string/voice_recognition_mode"
@@ -63,9 +67,11 @@
             android:defaultValue="false"
             android:widgetLayout="@layout/preference_switch_widget" />
 
-    </PreferenceCategory>
+    </io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory app:title="@string/xposed">
+    <io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory
+        android:key="settings_target_apps"
+        android:title="@string/settings_target_applications">
 
         <SwitchPreferenceCompat
             android:title="@string/separate_control"
@@ -87,6 +93,19 @@
             android:icon="@drawable/ic_advanced_hook"
             android:widgetLayout="@layout/preference_switch_widget"
         />
+
+    </io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory>
+
+    <io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory
+        android:key="settings_fake_location"
+        android:title="@string/settings_fake_location">
+
+        <SwitchPreferenceCompat
+            android:title="@string/block_raw_gnss_data"
+            android:summary="@string/block_raw_gnss_data_summary"
+            android:key="block_raw_gnss_data"
+            android:defaultValue="false"
+            android:widgetLayout="@layout/preference_switch_widget" />
 
         <SwitchPreferenceCompat
             android:title="@string/accuracy_spoofing"
@@ -121,6 +140,6 @@
             android:title="@string/random_position_radius"
             android:summary="@string/random_position_radius_summary" />
 
-    </PreferenceCategory>
+    </io.github.jqssun.gpssetter.ui.CollapsiblePreferenceCategory>
 
 </PreferenceScreen>

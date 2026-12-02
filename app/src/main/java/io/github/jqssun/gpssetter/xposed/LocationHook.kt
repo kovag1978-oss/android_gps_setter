@@ -615,7 +615,7 @@ object LocationHook {
             }
         }
         } else { // application hook
-
+            hookRawGnssSignals(lpparam)
             val LocationClass = XposedHelpers.findClass(
                 "android.location.Location",
                 lpparam.classLoader
@@ -777,6 +777,42 @@ object LocationHook {
             XposedBridge.log("LocationHook: requestCellInfoUpdate hook failed $e")
         }
         XposedBridge.log("LocationHook: hooked $count radio method(s) in $pkg")
+    }
+
+    private fun hookRawGnssSignals(lpparam: XC_LoadPackage.LoadPackageParam) {
+        val packageName = lpparam.packageName
+        if (ignorePkg.contains(packageName)) return
+
+        try {
+            val locationManagerClass = XposedHelpers.findClass(
+                "android.location.LocationManager",
+                lpparam.classLoader
+            )
+            val methodNames = listOf(
+                "registerGnssMeasurementsCallback",
+                "registerGnssNavigationMessageCallback",
+                "registerAntennaInfoListener"
+            )
+            val hookedCount = methodNames.sumOf { methodName ->
+                XposedBridge.hookAllMethods(
+                    locationManagerClass,
+                    methodName,
+                    object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            settings.reload()
+                            if (settings.isRawGnssDataBlockingEnabled && settings.isAnySpoofingActive) {
+                                param.result = false
+                            }
+                        }
+                    }
+                ).size
+            }
+            XposedBridge.log(
+                "LocationHook: hooked $hookedCount raw GNSS registration method(s) in $packageName"
+            )
+        } catch (e: Throwable) {
+            XposedBridge.log("LocationHook: raw GNSS hook failed in $packageName: $e")
+        }
     }
 
     private const val SYNTHETIC_LOCATION_INTERVAL_MILLIS = 1_000L

@@ -33,12 +33,14 @@ The current application ID is `io.github.kovag1978_oss.gpssetter`. Releases befo
 
 ## Separate app locations
 
-1. Open **Settings → Enable separate control** and select **Apps for separate control**.
+1. Open **Settings → Target applications → Enable separate control** and select **Apps for separate control**.
 2. Assign each app a unique voice command and marker color, then enable its separate profile. Installed Google Play services and Google Services Framework are included in the selectable apps.
 3. Choose a location on the map or from favorites. Tap the apply button and choose **System**, an app, or **All**. **All** updates the system and every enabled app profile, even if no profiles are enabled.
 4. When profiles are active, tap the separate stop button to choose one active profile or **All**. The system location target is listed when system spoofing is active. Long-press behavior is not used.
 
 Each active app profile has its own ongoing notification. Applying a new location to one app updates that app's notification; stopping it removes only its notification. **All** stops every app profile and system spoofing. Active system spoofing can also affect apps without an active separate profile, subject to the LSPosed scope and system hook.
+
+In **Settings → Fake location settings**, enable **Block raw GNSS data** to block raw measurements, navigation messages, and antenna data in apps where GPS Setter is enabled in the LSPosed scope while any location spoofing is active. The option is off by default and does not change Android System behavior; satellite status and NMEA data are not blocked.
 
 ## Voice control
 

@@ -61,6 +61,7 @@ class ActivitySettings : AppCompatActivity() {
                 "system_hooked" -> PrefManager.isSystemHooked
                 "random_position" -> PrefManager.isRandomPosition
                 "accuracy_spoofing" -> PrefManager.isAccuracySpoofingEnabled
+                "block_raw_gnss_data" -> PrefManager.isRawGnssDataBlockingEnabled
                 "separate_control" -> PrefManager.isSeparateControlEnabled
                 "voice_quick_tile" -> PrefManager.isVoiceTileEnabled
                 "voice_floating_button" -> PrefManager.isVoiceFloatingButtonEnabled
@@ -73,6 +74,7 @@ class ActivitySettings : AppCompatActivity() {
                 "system_hooked" -> PrefManager.isSystemHooked = value
                 "random_position" -> PrefManager.isRandomPosition = value
                 "accuracy_spoofing" -> PrefManager.isAccuracySpoofingEnabled = value
+                "block_raw_gnss_data" -> PrefManager.isRawGnssDataBlockingEnabled = value
                 "separate_control" -> PrefManager.isSeparateControlEnabled = value
                 "voice_quick_tile" -> {
                     VoiceCommandTileService.setEnabled(gsApp, value)
@@ -170,6 +172,7 @@ class ActivitySettings : AppCompatActivity() {
         private var pendingUpdate: UpdateChecker.Update? = null
         private var pendingInstallerUri: Uri? = null
         private var pendingDownloadId = INVALID_DOWNLOAD_ID
+        private var expandedSettingsSection: String? = null
 
         private val installPermissionLauncher =
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -207,6 +210,7 @@ class ActivitySettings : AppCompatActivity() {
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
+            expandedSettingsSection = savedInstanceState?.getString(STATE_EXPANDED_SETTINGS_SECTION)
             pendingDownloadId = savedInstanceState?.getLong(
                 STATE_PENDING_DOWNLOAD_ID,
                 INVALID_DOWNLOAD_ID
@@ -223,6 +227,7 @@ class ActivitySettings : AppCompatActivity() {
         }
 
         override fun onSaveInstanceState(outState: Bundle) {
+            outState.putString(STATE_EXPANDED_SETTINGS_SECTION, expandedSettingsSection)
             outState.putLong(STATE_PENDING_DOWNLOAD_ID, pendingDownloadId)
             pendingUpdate?.let { update ->
                 outState.putString(STATE_PENDING_UPDATE_URL, update.assetUrl)
@@ -264,6 +269,22 @@ class ActivitySettings : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             preferenceManager?.preferenceDataStore = SettingPreferenceDataStore()
             setPreferencesFromResource(R.xml.preferences, rootKey)
+
+            val settingsSections = listOfNotNull(
+                findPreference<CollapsiblePreferenceCategory>("settings_general"),
+                findPreference<CollapsiblePreferenceCategory>("settings_voice"),
+                findPreference<CollapsiblePreferenceCategory>("settings_target_apps"),
+                findPreference<CollapsiblePreferenceCategory>("settings_fake_location")
+            )
+            settingsSections.forEach { section ->
+                section.onExpansionRequested = { requestedSection, shouldExpand ->
+                    expandedSettingsSection = requestedSection.key.takeIf { shouldExpand }
+                    settingsSections.forEach { candidate ->
+                        candidate.setExpanded(shouldExpand && candidate == requestedSection)
+                    }
+                }
+                section.setExpanded(section.key == expandedSettingsSection)
+            }
 
             findPreference<SwitchPreferenceCompat>("voice_floating_button")
                 ?.setOnPreferenceChangeListener { _, newValue ->
@@ -571,6 +592,7 @@ class ActivitySettings : AppCompatActivity() {
             const val STATE_PENDING_UPDATE_URL = "pending_update_url"
             const val STATE_PENDING_UPDATE_NAME = "pending_update_name"
             const val STATE_PENDING_UPDATE_CHANGELOG = "pending_update_changelog"
+            const val STATE_EXPANDED_SETTINGS_SECTION = "expanded_settings_section"
             const val MIN_RANDOM_POSITION_RADIUS = 0.1
             const val MAX_RANDOM_POSITION_RADIUS = 50.0
         }

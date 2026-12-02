@@ -3,6 +3,7 @@ import de.robv.android.xposed.XSharedPreferences
 import io.github.jqssun.gpssetter.BuildConfig
 import io.github.jqssun.gpssetter.utils.AppLocationProfile
 import io.github.jqssun.gpssetter.utils.AppLocationProfileCodec
+import io.github.jqssun.gpssetter.utils.isAnyLocationTargetActive
 
 class Xshare {
 
@@ -29,8 +30,9 @@ class Xshare {
         if (!isSeparateControlEnabled) {
             null
         } else {
-            AppLocationProfileCodec.decode(pref().getString("app_location_profiles", null))
-                .firstOrNull { it.packageName == packageName && it.enabled && it.started }
+            appLocationProfiles.firstOrNull {
+                it.packageName == packageName && it.enabled && it.started
+            }
         }
 
     val getLat: Double
@@ -60,6 +62,19 @@ class Xshare {
 
     val isAccuracySpoofingEnabled: Boolean
         get() = pref().getBoolean("accuracy_spoofing", true)
+
+    val isRawGnssDataBlockingEnabled: Boolean
+        get() = pref().getBoolean("block_raw_gnss_data", false)
+
+    private val appLocationProfiles: List<AppLocationProfile>
+        get() = AppLocationProfileCodec.decode(pref().getString("app_location_profiles", null))
+
+    val isAnySpoofingActive: Boolean
+        get() = isAnyLocationTargetActive(
+            systemStarted = isStarted,
+            separateControlEnabled = isSeparateControlEnabled,
+            profiles = appLocationProfiles
+        )
 
     val randomPositionRadius: Double
         get() = pref().getString("random_position_radius", "0.5")

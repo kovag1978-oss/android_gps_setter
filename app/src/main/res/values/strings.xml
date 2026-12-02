@@ -109,7 +109,16 @@
     <string name="accuracy_range_invalid">Enter a valid range from 1 to 100 m, for example 1-15.</string>
     <string name="accuracy_spoofing">Spoof accuracy</string>
     <string name="accuracy_spoofing_summary">When off, keep the source accuracy when available instead of replacing it</string>
+    <string name="block_raw_gnss_data">Block raw GNSS data</string>
+    <string name="block_raw_gnss_data_summary">Block raw measurements, navigation messages, and antenna data in LSPosed-enabled apps while any location spoofing is active</string>
     <string name="preference_category_general">General</string>
+    <string name="settings_target_applications">Target applications</string>
+    <string name="settings_fake_location">Fake location settings</string>
+    <string name="settings_section_collapsed_title">%1$s  ▾</string>
+    <string name="settings_section_expanded_title">%1$s  ▴</string>
+    <string name="settings_section_accessibility">%1$s, %2$s</string>
+    <string name="settings_section_collapsed">collapsed</string>
+    <string name="settings_section_expanded">expanded</string>
     <string name="support_project">Support the project</string>
     <string name="support_tribute_web">Donate via Tribute (web)</string>
     <string name="support_tribute_telegram">Donate via Telegram</string>
